@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 import csv
 import os
+from urllib.parse import quote
 import concurrent.futures
 from urllib3.util.retry import Retry
 from requests.adapters import HTTPAdapter
@@ -26,6 +27,12 @@ session.mount("https://", adapter)
 # === FUNCIONES ===
 
 def construir_xml(rfc_emisor, rfc_receptor, total_cfdi, folio_fiscal):
+    # The SAT parses this CDATA value as a query string. Percent-encode each
+    # value so reserved characters such as '&' stay inside their field.
+    rfc_emisor = quote(str(rfc_emisor), safe="")
+    rfc_receptor = quote(str(rfc_receptor), safe="")
+    total_cfdi = quote(str(total_cfdi), safe="")
+    folio_fiscal = quote(str(folio_fiscal), safe="")
     return f"""<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
                      xmlns:tem="http://tempuri.org/">
       <soapenv:Header/>
